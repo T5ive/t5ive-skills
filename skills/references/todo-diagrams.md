@@ -22,7 +22,8 @@ stateDiagram-v2
     todo --> fin: ไม่มี ticket ผู้ใช้ประกาศจบ
     fin --> [*]: sweep เก็บ archive/YYYY-MM
     note right of gate
-        Jira เป็น manual
+        Jira ใช้ตรวจผล Gate ว่าผ่านหรือไม่ผ่าน
+        รายละเอียดงานยึด Raw/Tasks และคำชี้แจงผู้ใช้
         ไฟล์ไม่ mirror สถานะ Jira
     end note
 ```
@@ -36,7 +37,7 @@ stateDiagram-v2
 | `stage: mise` | dev เตรียมรายละเอียดครบ พร้อมให้ AI เริ่มงาน | view **Mise** |
 | `stage: wip` | เริ่มแล้วยังไม่จบ — รวมงานที่ถูกคืนกลับมาแก้ (Tester/dev-test ไม่ผ่าน) | view **WIP** |
 | `stage: probe` | AI ทำเสร็จ รอ dev ทดสอบ | view **Probe** |
-| `stage: gate` | dev ยืนยันว่าผ่านแล้ว รอ Jira/Tester หรือตรวจรับสุดท้าย | view **Gate** |
+| `stage: gate` | dev ยืนยันว่าผ่านแล้ว รอ Tester/ตรวจรับสุดท้าย; Jira ใช้ตรวจผลผ่าน/ไม่ผ่านเมื่อเปิดใช้ | view **Gate** |
 | `status: fin` | ปิดแล้ว — หายจากบอร์ดทันที (filter `status != "fin"`) รอ sweep เก็บ | ไม่แสดงบนบอร์ด |
 
 ### แต่ละเส้น transition ใครทำ ด้วยอะไร
@@ -56,8 +57,8 @@ stateDiagram-v2
 row จะหายจากบอร์ดทันทีที่ status เป็น fin จาก filter ระดับบน ถ้าพลิกสลับลำดับจะตั้งวันที่ไม่ทัน
 (ใช้ `todo-finish` แล้วจบในคำสั่งเดียว ไม่มีปัญหานี้)
 
-**Jira:** transition ฝั่ง Jira (In progress → Test, Test → Done) เป็น manual ของ dev/Tester เสมอ —
-`jira.md` เป็นแค่รายการอ่าน (JQL) และไฟล์งานไม่ mirror สถานะ Jira กลับเข้ามา (RULES ข้อ 1)
+**Jira:** ใช้ตรวจผลรับงานผ่าน/ไม่ผ่านที่ Gate/ก่อนปิดงาน ไม่ใช่แหล่งรายละเอียดหรือสเปกงาน —
+ให้ยึด `## Raw`/`## Tasks` และคำชี้แจงผู้ใช้; transition ฝั่ง Jira เป็น manual ของ dev/Tester และไฟล์งานไม่ mirror สถานะ Jira กลับเข้ามา
 
 ## 2. Scenario ของ 1 งาน (sequenceDiagram)
 

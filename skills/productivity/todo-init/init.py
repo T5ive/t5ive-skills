@@ -24,11 +24,11 @@ RULES = """## Todo workflow
 
 Task files live in `todo/` — 1 file = 1 feature/bug/refactor, kebab-case English filename, short title (Thai or English) in the `name` property (no `#` heading needed).
 
-1. Files use `status: open|fin` and `stage: todo|preop|mise|wip|probe|gate` (dev-side workflow).
+1. Files use `status: open|fin` and `stage: todo|preop|mise|wip|probe|gate` for the dev-side workflow; never mirror Jira's `In Progress`/`Test` statuses into these fields.
 2. Set `status: fin` + `done: YYYY-MM-DD` when the user explicitly orders closure. A bare todo-finish invocation means `--done all` for eligible open Gate tasks. The `done` field remains the closing date.
 3. Triage creates `stage: todo`. The dev sets `preop` while waiting for short-term information or test results, then `mise` when details are ready. AI leaves `todo` and `preop` alone, sets `wip` when work starts and `probe` when implementation is complete. Only after the dev explicitly confirms their test passed, move `probe` to `gate` (manually or via todo-finish --pass). Treat a dev-set `gate` as that confirmation; preserve it without requiring a separate chat confirmation. Automated tests passing alone do not confirm dev testing. `gate` waits for Tester or final acceptance. A failed dev test or Tester rejection returns `probe`/`gate` to `wip` with the reason in `## Progress`.
 4. Never delete or move task files. Archiving happens only via the sweep command.
-5. Read the task file before starting work on it.
+5. Read the task file before starting work on it. Use its `## Raw`/`## Tasks` and explicit user clarifications as the implementation spec.
 6. When starting work, fill `## Related files` if the user left it empty or incomplete; skip if `## Progress` already records the files.
 7. At the end of a work session append one line to the task file: `- YYYY-MM-DD: <what happened>` (append only).
 8. Customer change requests are `type: feature`: append to the still-open original feature file; create a new file only if the original is fin or archived.
@@ -38,7 +38,7 @@ Task files live in `todo/` — 1 file = 1 feature/bug/refactor, kebab-case Engli
 JIRA_RULES = """
 ### Jira
 
-Jira is the source of truth for ticket status; task files do not mirror Jira's intermediate statuses. Add `jira: JIRA:KEY-123` only when the task has a Jira ticket; otherwise omit the property. When Jira reaches Done, set `status: fin` + `done: YYYY-MM-DD`. An explicit todo-finish closure also closes eligible Gate tasks regardless of Jira status and does not change Jira.
+Use Jira only at Gate/closure to check whether acceptance passed or failed; Jira does not define task details. Add `jira: JIRA:KEY-123` only when the task has a Jira ticket; otherwise omit the property. When Jira reaches Done, set `status: fin` + `done: YYYY-MM-DD`. An explicit todo-finish closure also closes eligible Gate tasks regardless of Jira status and does not change Jira.
 """
 
 INBOX_INTRO = """# Inbox
